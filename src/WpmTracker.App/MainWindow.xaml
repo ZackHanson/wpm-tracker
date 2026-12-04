@@ -1,0 +1,366 @@
+﻿<Window x:Class="WpmTracker.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:WpmTracker.App.Controls"
+        Title="WPM Tracker"
+        Width="1040"
+        Height="760"
+        MinWidth="840"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBgBrush}">
+
+    <Grid Margin="20,16,20,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="1.15*" MinHeight="260"/>
+            <RowDefinition Height="0.95*" MinHeight="210"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Header Bar -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource PrimaryBrush}" Margin="0,0,12,0">
+                    <TextBlock Text="WT" FontSize="16" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="WPM Tracker" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <Border Background="#18223C" BorderBrush="#293654" BorderThickness="1" CornerRadius="10"
+                                Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Privacy-first · Timing only" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Tracks continuous typing speed globally while filtering short bursts and mouse clicks"
+                               FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="StatusPillBorder" Background="#122723" BorderBrush="#1A4439" BorderThickness="1"
+                        CornerRadius="14" Padding="11,5" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource SuccessBrush}"
+                                 VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock x:Name="StatusText" Text="Tracking Active" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#6EE7B7" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="PauseResumeButton" Content="Pause" Style="{StaticResource SecondaryButtonStyle}"
+                        MinWidth="84" Click="PauseResumeButton_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 1: Live Burst Activity & Filter Strip -->
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="LIVE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PrimaryLightBrush}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="LiveActivityText"
+                               Text="Listening across all apps — type 3+ continuous words without clicking to record a burst."
+                               FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Border Background="#162038" CornerRadius="6" Padding="9,4">
+                        <TextBlock x:Name="FilterCounterText"
+                                   Text="Filtered this session: 0 (&lt;3 words: 0 · Clicks: 0)"
+                                   FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 2: KPI Cards -->
+        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,12">
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="AVERAGE SPEED" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,3">
+                        <TextBlock x:Name="AvgWpmValue" Text="--" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="WPM" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryLightBrush}"
+                                   VerticalAlignment="Bottom" Margin="5,0,0,4"/>
+                    </StackPanel>
+                    <TextBlock x:Name="AvgWpmSub" Text="No bursts in range" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="PEAK SPEED" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,3">
+                        <TextBlock x:Name="PeakWpmValue" Text="--" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="WPM" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}"
+                                   VerticalAlignment="Bottom" Margin="5,0,0,4"/>
+                    </StackPanel>
+                    <TextBlock x:Name="PeakWpmSub" Text="Latest: --" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="WORDS TRACKED" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock x:Name="WordsValue" Text="0" FontSize="26" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,5,0,3"/>
+                    <TextBlock x:Name="WordsSub" Text="0s active typing" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,12">
+                <StackPanel>
+                    <TextBlock Text="ARCHIVED BURSTS" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock x:Name="BurstsValue" Text="0" FontSize="26" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,5,0,3"/>
+                    <TextBlock x:Name="BurstsSub" Text="Min 3 words · Click filter ON" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Row 3: Typing Speed Chart Card -->
+        <Border Grid.Row="3" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="1" CornerRadius="10" Padding="16,14" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Typing Speed Chart" FontSize="14.5" FontWeight="SemiBold"/>
+                        <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <Border Width="10" Height="3" Background="#818CF8" CornerRadius="2" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="WPM" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                            <Border Width="10" Height="3" Background="#10B981" CornerRadius="2" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="Moving Avg" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox x:Name="ShowTrendCheckBox" Content="Trend" IsChecked="True" Margin="0,0,12,0"
+                                  Checked="ChartOptionsChanged" Unchecked="ChartOptionsChanged"/>
+
+                        <Border Background="#0B1020" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                CornerRadius="8" Padding="3" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="ModeBurstsRadio" GroupName="ChartMode" Content="Bursts"
+                                             IsChecked="True" Style="{StaticResource SegmentedRadioStyle}"
+                                             Checked="ChartOptionsChanged"/>
+                                <RadioButton x:Name="ModeDailyRadio" GroupName="ChartMode" Content="Daily Avg"
+                                             Style="{StaticResource SegmentedRadioStyle}"
+                                             Checked="ChartOptionsChanged"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#0B1020" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                CornerRadius="8" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RangeTodayRadio" GroupName="TimeRange" Content="Today"
+                                             IsChecked="True" Style="{StaticResource SegmentedRadioStyle}"
+                                             Checked="ChartOptionsChanged"/>
+                                <RadioButton x:Name="Range7DRadio" GroupName="TimeRange" Content="7D"
+                                             Style="{StaticResource SegmentedRadioStyle}"
+                                             Checked="ChartOptionsChanged"/>
+                                <RadioButton x:Name="Range30DRadio" GroupName="TimeRange" Content="30D"
+                                             Style="{StaticResource SegmentedRadioStyle}"
+                                             Checked="ChartOptionsChanged"/>
+                                <RadioButton x:Name="RangeAllRadio" GroupName="TimeRange" Content="All"
+                                             Style="{StaticResource SegmentedRadioStyle}"
+                                             Checked="ChartOptionsChanged"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <controls:WpmChartControl x:Name="SpeedChart" Grid.Row="1"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 4: Archive & Settings Tabs -->
+        <Border Grid.Row="4" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrushDark}"
+                BorderThickness="1" CornerRadius="10" Padding="14,6,14,12">
+            <TabControl>
+                <!-- Tab 1: Archive History -->
+                <TabItem Header="Archive">
+                    <Grid Margin="0,10,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="ArchiveSummaryText"
+                                       Text="Showing 0 archived bursts"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center"/>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Content="Export CSV" Style="{StaticResource SecondaryButtonStyle}"
+                                        Margin="0,0,8,0" Click="ExportCsvButton_Click"/>
+                                <Button Content="Open Folder" Style="{StaticResource SecondaryButtonStyle}"
+                                        Margin="0,0,8,0" Click="OpenArchiveFolderButton_Click"/>
+                                <Button x:Name="DeleteBurstButton" Content="Delete Selected"
+                                        Style="{StaticResource DangerButtonStyle}"
+                                        Click="DeleteSelectedButton_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <DataGrid x:Name="ArchiveGrid" Grid.Row="1">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Recorded At" Binding="{Binding TimestampDisplay}" Width="1.6*"/>
+                                <DataGridTextColumn Header="Net WPM" Binding="{Binding WpmDisplay}" Width="0.9*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Foreground" Value="#818CF8"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Raw WPM" Binding="{Binding RawWpmDisplay}" Width="0.85*"/>
+                                <DataGridTextColumn Header="Words" Binding="{Binding WordCount}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Duration" Binding="{Binding DurationDisplay}" Width="0.85*"/>
+                                <DataGridTextColumn Header="Backspaces" Binding="{Binding BackspaceCount}" Width="0.85*"/>
+                                <DataGridTextColumn Header="Ended By" Binding="{Binding EndReasonDisplay}" Width="1.1*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <!-- Tab 2: Filters & Settings -->
+                <TabItem Header="Filters &amp; Settings">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="18"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left Column: Filtering Rules -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="TYPING BURST FILTERS" FontSize="11" FontWeight="Bold"
+                                           Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Minimum words per burst" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Bursts shorter than this word count are ignored." FontSize="11.5"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Slider x:Name="MinWordsSlider" Minimum="1" Maximum="15" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Width="110" VerticalAlignment="Center"
+                                                ValueChanged="SettingsControl_Changed"/>
+                                        <TextBlock x:Name="MinWordsValueText" Text="3 words" Width="62"
+                                                   TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox x:Name="FilterOnClickCheckBox" Margin="0,0,0,10"
+                                          Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed">
+                                    <StackPanel Margin="4,0,0,0">
+                                        <TextBlock Text="Filter out mouse clicks" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Mouse clicks immediately break typing bursts so click times are excluded and short snippets between clicks are dropped."
+                                                   FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <CheckBox x:Name="DiscardOnClickCheckBox" Margin="22,0,0,12"
+                                          Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed">
+                                    <StackPanel Margin="4,0,0,0">
+                                        <TextBlock Text="Strictly discard bursts that end with a click" FontSize="12.5" FontWeight="Medium"/>
+                                        <TextBlock Text="Drop even 3+ word bursts if ended by a click instead of a natural pause."
+                                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Idle pause timeout" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Ends a burst cleanly at your last keystroke after pausing." FontSize="11.5"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Slider x:Name="PauseTimeoutSlider" Minimum="1.0" Maximum="8.0" TickFrequency="0.5"
+                                                IsSnapToTickEnabled="True" Width="110" VerticalAlignment="Center"
+                                                ValueChanged="SettingsControl_Changed"/>
+                                        <TextBlock x:Name="PauseTimeoutValueText" Text="2.5s" Width="46"
+                                                   TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Right Column: Background & Archive -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="BACKGROUND &amp; ARCHIVE" FontSize="11" FontWeight="Bold"
+                                           Foreground="{StaticResource PrimaryLightBrush}" Margin="0,0,0,10"/>
+
+                                <CheckBox x:Name="MinimizeToTrayCheckBox" Margin="0,0,0,14"
+                                          Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed">
+                                    <StackPanel Margin="4,0,0,0">
+                                        <TextBlock Text="Keep running in system tray when closed" FontSize="13" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Closing this window hides it to the taskbar tray so tracking continues quietly."
+                                                   FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <TextBlock Text="Archive file location" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <Border Background="#0B1020" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                        CornerRadius="6" Padding="10,7" Margin="0,0,0,10">
+                                    <TextBlock x:Name="ArchivePathText" FontFamily="Consolas" FontSize="11.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Open Archive Folder" Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="0,0,8,0" Click="OpenArchiveFolderButton_Click"/>
+                                    <Button Content="Clear All Archived Data..." Style="{StaticResource DangerButtonStyle}"
+                                            Click="ClearArchiveButton_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </Grid>
+</Window>
